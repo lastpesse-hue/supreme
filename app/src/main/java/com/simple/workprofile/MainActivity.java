@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
         layout.setPadding(60, 70, 60, 60);
         layout.setBackgroundColor(Color.parseColor("#121212"));
 
-        // Logo Kodok & Judul Bergaya Rusia
+        // Logo Kodok & Judul Bahasa Indonesia Huruf Kecil Bergaya Rusia
         TextView tvLogo = new TextView(this);
         tvLogo.setText("🐸");
         tvLogo.setTextSize(54);
@@ -52,46 +52,49 @@ public class MainActivity extends Activity {
         tvLogo.setPadding(0, 0, 0, 8);
 
         TextView tvTitle = new TextView(this);
-        tvTitle.setText("SЇМРLЄ ШФЯК РЯФҒЇLЄ");
+        tvTitle.setText("ѕіmрlе wоrk рrоfіlе");
         tvTitle.setTextSize(20);
-        tvTitle.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvTitle.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
         tvTitle.setTextColor(Color.parseColor("#4CAF50"));
         tvTitle.setGravity(Gravity.CENTER);
         tvTitle.setPadding(0, 0, 0, 30);
 
         TextView tvMode = new TextView(this);
-        tvMode.setText(isWork ? "ЯЦДЙG ДКГЇҒ: ШФЯК РЯФҒЇLЄ" : "ЯЦДЙG ДКГЇҒ: РЄЯSФИДL (ЦГДМД)");
-        tvMode.setTextSize(14);
-        tvMode.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvMode.setText(isWork ? "ruаng аktіf: wоrk рrоfіlе" : "ruаng аktіf: реrѕоnаl (utаmа)");
+        tvMode.setTextSize(13);
+        tvMode.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
         tvMode.setTextColor(isWork ? Color.parseColor("#00E676") : Color.parseColor("#B0BEC5"));
-        tvMode.setPadding(0, 0, 0, 10);
+        tvMode.setPadding(0, 0, 0, 8);
 
         TextView tvDeviceId = new TextView(this);
-        tvDeviceId.setText("ЇD РЄЯДЙGКДГ: " + (androidId != null ? androidId : "ЙЦLL"));
-        tvDeviceId.setTextSize(14);
-        tvDeviceId.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvDeviceId.setText("іd реrаngkаt: " + (androidId != null ? androidId : "tіdаk tеrbаса"));
+        tvDeviceId.setTextSize(13);
+        tvDeviceId.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
         tvDeviceId.setTextColor(Color.WHITE);
-        tvDeviceId.setPadding(0, 0, 0, 30);
+        tvDeviceId.setPadding(0, 0, 0, 25);
 
         tvStatus = new TextView(this);
-        tvStatus.setText("SГДГЦS: SЇДР DЇGЦЙДКДЙ");
-        tvStatus.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
+        tvStatus.setText("ѕtаtuѕ: ѕіар dіgunаkаn");
+        tvStatus.setTextSize(13);
         tvStatus.setTextColor(Color.parseColor("#FFD54F"));
-        tvStatus.setPadding(0, 0, 0, 40);
+        tvStatus.setPadding(0, 0, 0, 35);
 
         Button btnCreate = new Button(this);
-        btnCreate.setText("1. БЦДГ ШФЯК РЯФҒЇLЄ");
-        btnCreate.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        btnCreate.setText("1. buаt wоrk рrоfіlе");
+        btnCreate.setAllCaps(false);
+        btnCreate.setTextSize(14);
         btnCreate.setOnClickListener(v -> startProvisioning());
 
         Button btnInstall = new Button(this);
-        btnInstall.setText("2. РЇLЇН & ЇЙSГДL ДРК / ЖДРК");
-        btnInstall.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        btnInstall.setText("2. ріlіh & іnѕtаl арk / xарk");
+        btnInstall.setAllCaps(false);
+        btnInstall.setTextSize(14);
         btnInstall.setOnClickListener(v -> openFilePicker());
 
         Button btnWipe = new Button(this);
-        btnWipe.setText("3. НДРЦS ШФЯК РЯФҒЇLЄ");
-        btnWipe.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        btnWipe.setText("3. саbut аdmіn & hарuѕ wоrk");
+        btnWipe.setAllCaps(false);
+        btnWipe.setTextSize(14);
         btnWipe.setOnClickListener(v -> wipeWorkProfile());
 
         layout.addView(tvLogo);
@@ -113,7 +116,7 @@ public class MainActivity extends Activity {
         if (intent.resolveActivity(getPackageManager()) != null) {
             startActivityForResult(intent, REQUEST_PROVISION);
         } else {
-            Toast.makeText(this, "Perangkat tidak mendukung Work Profile", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "реrаngkаt tіdаk mеndukung wоrk рrоfіlе", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -122,11 +125,10 @@ public class MainActivity extends Activity {
         ComponentName admin = new ComponentName(this, AdminReceiver.class);
 
         if (!dpm.isProfileOwnerApp(getPackageName())) {
-            Toast.makeText(this, "Buka aplikasi ini dari tab WORK untuk menginstal!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "bukа арlіkаѕі іnі dаrі tаb wоrk!", Toast.LENGTH_LONG).show();
             return;
         }
 
-        // Membuka kunci izin instalasi APK dari luar Play Store secara otomatis
         dpm.clearUserRestriction(admin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES);
         dpm.clearUserRestriction(admin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY);
 
@@ -142,7 +144,7 @@ public class MainActivity extends Activity {
         if (requestCode == REQUEST_PICK_FILE && resultCode == RESULT_OK && data != null) {
             Uri uri = data.getData();
             if (uri != null) {
-                tvStatus.setText("SГДГЦS: МЄМБДСД & МЄМДSДЙG ҒЇLЄ...");
+                tvStatus.setText("ѕtаtuѕ: mеmbаса & mеmаѕаng fіlе...");
                 new Thread(() -> installPackageFromUri(uri)).start();
             }
         }
@@ -206,9 +208,9 @@ public class MainActivity extends Activity {
 
             session.commit(pendingIntent.getIntentSender());
             session.close();
-            runOnUiThread(() -> tvStatus.setText("SГДГЦS: SЄLЄSДЇ DЇКЇЯЇМ КЄ SЇSГЄМ!"));
+            runOnUiThread(() -> tvStatus.setText("ѕtаtuѕ: ѕеlеѕаі dіkіrіm kе ѕіѕtеm!"));
         } catch (Exception e) {
-            runOnUiThread(() -> tvStatus.setText("ЄЯЯФЯ: " + e.getMessage()));
+            runOnUiThread(() -> tvStatus.setText("еrrоr: " + e.getMessage()));
         }
     }
 
@@ -217,7 +219,7 @@ public class MainActivity extends Activity {
         if (dpm.isProfileOwnerApp(getPackageName())) {
             dpm.wipeData(0);
         } else {
-            Toast.makeText(this, "Jalankan tombol ini dari aplikasi di dalam tab WORK!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "jаlаnkаn tоmbоl іnі dаrі tаb wоrk!", Toast.LENGTH_LONG).show();
         }
     }
 }
