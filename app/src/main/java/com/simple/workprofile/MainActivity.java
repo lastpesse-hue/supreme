@@ -12,6 +12,7 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.UserManager;
 import android.provider.Settings;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -94,10 +95,17 @@ public class MainActivity extends Activity {
 
     private void openFilePicker() {
         DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+        ComponentName admin = new ComponentName(this, AdminReceiver.class);
+
         if (!dpm.isProfileOwnerApp(getPackageName())) {
             Toast.makeText(this, "Buka aplikasi ini dari tab WORK untuk menginstal!", Toast.LENGTH_LONG).show();
             return;
         }
+
+        // Membuka kunci izin instalasi APK dari luar Play Store secara otomatis
+        dpm.clearUserRestriction(admin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES);
+        dpm.clearUserRestriction(admin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY);
+
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
