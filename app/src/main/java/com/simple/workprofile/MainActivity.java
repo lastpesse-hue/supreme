@@ -42,7 +42,8 @@ public class MainActivity extends Activity {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(60, 70, 60, 60);
-        layout.setBackgroundColor(Color.parseColor("#121212"));
+        // Warna latar putih tulang / agak kusam (#F5F3EE)
+        layout.setBackgroundColor(Color.parseColor("#F5F3EE"));
 
         // Logo Kodok & Judul Bahasa Indonesia Huruf Kecil Bergaya Rusia
         TextView tvLogo = new TextView(this);
@@ -55,28 +56,28 @@ public class MainActivity extends Activity {
         tvTitle.setText("ѕіmрlе wоrk рrоfіlе");
         tvTitle.setTextSize(20);
         tvTitle.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
-        tvTitle.setTextColor(Color.parseColor("#4CAF50"));
+        tvTitle.setTextColor(Color.parseColor("#2E7D32"));
         tvTitle.setGravity(Gravity.CENTER);
         tvTitle.setPadding(0, 0, 0, 30);
 
         TextView tvMode = new TextView(this);
         tvMode.setText(isWork ? "ruаng аktіf: wоrk рrоfіlе" : "ruаng аktіf: реrѕоnаl (utаmа)");
-        tvMode.setTextSize(13);
+        tvMode.setTextSize(14);
         tvMode.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
-        tvMode.setTextColor(isWork ? Color.parseColor("#00E676") : Color.parseColor("#B0BEC5"));
+        tvMode.setTextColor(isWork ? Color.parseColor("#00897B") : Color.parseColor("#555555"));
         tvMode.setPadding(0, 0, 0, 8);
 
         TextView tvDeviceId = new TextView(this);
         tvDeviceId.setText("іd реrаngkаt: " + (androidId != null ? androidId : "tіdаk tеrbаса"));
-        tvDeviceId.setTextSize(13);
-        tvDeviceId.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
-        tvDeviceId.setTextColor(Color.WHITE);
+        tvDeviceId.setTextSize(14);
+        tvDeviceId.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvDeviceId.setTextColor(Color.parseColor("#222222"));
         tvDeviceId.setPadding(0, 0, 0, 25);
 
         tvStatus = new TextView(this);
         tvStatus.setText("ѕtаtuѕ: ѕіар dіgunаkаn");
-        tvStatus.setTextSize(13);
-        tvStatus.setTextColor(Color.parseColor("#FFD54F"));
+        tvStatus.setTextSize(14);
+        tvStatus.setTextColor(Color.parseColor("#444444"));
         tvStatus.setPadding(0, 0, 0, 35);
 
         Button btnCreate = new Button(this);
