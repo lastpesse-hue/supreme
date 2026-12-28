@@ -7,9 +7,12 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -30,9 +33,27 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+        boolean isWork = dpm.isProfileOwnerApp(getPackageName());
+        String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(60, 100, 60, 60);
+        layout.setPadding(60, 80, 60, 60);
+
+        TextView tvMode = new TextView(this);
+        tvMode.setText(isWork ? "RUANG AKTIF: WORK PROFILE" : "RUANG AKTIF: PERSONAL (UTAMA)");
+        tvMode.setTextSize(14);
+        tvMode.setTypeface(null, Typeface.BOLD);
+        tvMode.setTextColor(isWork ? Color.parseColor("#00897B") : Color.parseColor("#555555"));
+        tvMode.setPadding(0, 0, 0, 10);
+
+        TextView tvDeviceId = new TextView(this);
+        tvDeviceId.setText("ID PERANGKAT: " + (androidId != null ? androidId : "Tidak terbaca"));
+        tvDeviceId.setTextSize(15);
+        tvDeviceId.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvDeviceId.setTextColor(Color.BLACK);
+        tvDeviceId.setPadding(0, 0, 0, 30);
 
         tvStatus = new TextView(this);
         tvStatus.setText("Status: Siap digunakan");
@@ -50,6 +71,8 @@ public class MainActivity extends Activity {
         btnWipe.setText("3. Cabut Admin & Hapus Work Profile");
         btnWipe.setOnClickListener(v -> wipeWorkProfile());
 
+        layout.addView(tvMode);
+        layout.addView(tvDeviceId);
         layout.addView(tvStatus);
         layout.addView(btnCreate);
         layout.addView(btnInstall);
