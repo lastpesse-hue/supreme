@@ -14,6 +14,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.UserManager;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -40,38 +41,61 @@ public class MainActivity extends Activity {
 
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(60, 80, 60, 60);
+        layout.setPadding(60, 70, 60, 60);
+        layout.setBackgroundColor(Color.parseColor("#121212"));
+
+        // Logo Kodok & Judul Bergaya Rusia
+        TextView tvLogo = new TextView(this);
+        tvLogo.setText("🐸");
+        tvLogo.setTextSize(54);
+        tvLogo.setGravity(Gravity.CENTER);
+        tvLogo.setPadding(0, 0, 0, 8);
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText("SЇМРLЄ ШФЯК РЯФҒЇLЄ");
+        tvTitle.setTextSize(20);
+        tvTitle.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvTitle.setTextColor(Color.parseColor("#4CAF50"));
+        tvTitle.setGravity(Gravity.CENTER);
+        tvTitle.setPadding(0, 0, 0, 30);
 
         TextView tvMode = new TextView(this);
-        tvMode.setText(isWork ? "RUANG AKTIF: WORK PROFILE" : "RUANG AKTIF: PERSONAL (UTAMA)");
+        tvMode.setText(isWork ? "ЯЦДЙG ДКГЇҒ: ШФЯК РЯФҒЇLЄ" : "ЯЦДЙG ДКГЇҒ: РЄЯSФИДL (ЦГДМД)");
         tvMode.setTextSize(14);
-        tvMode.setTypeface(null, Typeface.BOLD);
-        tvMode.setTextColor(isWork ? Color.parseColor("#00897B") : Color.parseColor("#555555"));
+        tvMode.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvMode.setTextColor(isWork ? Color.parseColor("#00E676") : Color.parseColor("#B0BEC5"));
         tvMode.setPadding(0, 0, 0, 10);
 
         TextView tvDeviceId = new TextView(this);
-        tvDeviceId.setText("ID PERANGKAT: " + (androidId != null ? androidId : "Tidak terbaca"));
-        tvDeviceId.setTextSize(15);
+        tvDeviceId.setText("ЇD РЄЯДЙGКДГ: " + (androidId != null ? androidId : "ЙЦLL"));
+        tvDeviceId.setTextSize(14);
         tvDeviceId.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        tvDeviceId.setTextColor(Color.BLACK);
+        tvDeviceId.setTextColor(Color.WHITE);
         tvDeviceId.setPadding(0, 0, 0, 30);
 
         tvStatus = new TextView(this);
-        tvStatus.setText("Status: Siap digunakan");
+        tvStatus.setText("SГДГЦS: SЇДР DЇGЦЙДКДЙ");
+        tvStatus.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
+        tvStatus.setTextColor(Color.parseColor("#FFD54F"));
         tvStatus.setPadding(0, 0, 0, 40);
 
         Button btnCreate = new Button(this);
-        btnCreate.setText("1. Buat Work Profile");
+        btnCreate.setText("1. БЦДГ ШФЯК РЯФҒЇLЄ");
+        btnCreate.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         btnCreate.setOnClickListener(v -> startProvisioning());
 
         Button btnInstall = new Button(this);
-        btnInstall.setText("2. Pilih & Instal File APK / XAPK dari HP");
+        btnInstall.setText("2. РЇLЇН & ЇЙSГДL ДРК / ЖДРК");
+        btnInstall.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         btnInstall.setOnClickListener(v -> openFilePicker());
 
         Button btnWipe = new Button(this);
-        btnWipe.setText("3. Cabut Admin & Hapus Work Profile");
+        btnWipe.setText("3. НДРЦS ШФЯК РЯФҒЇLЄ");
+        btnWipe.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         btnWipe.setOnClickListener(v -> wipeWorkProfile());
 
+        layout.addView(tvLogo);
+        layout.addView(tvTitle);
         layout.addView(tvMode);
         layout.addView(tvDeviceId);
         layout.addView(tvStatus);
@@ -118,7 +142,7 @@ public class MainActivity extends Activity {
         if (requestCode == REQUEST_PICK_FILE && resultCode == RESULT_OK && data != null) {
             Uri uri = data.getData();
             if (uri != null) {
-                tvStatus.setText("Status: Membaca & memasang file...");
+                tvStatus.setText("SГДГЦS: МЄМБДСД & МЄМДSДЙG ҒЇLЄ...");
                 new Thread(() -> installPackageFromUri(uri)).start();
             }
         }
@@ -182,9 +206,9 @@ public class MainActivity extends Activity {
 
             session.commit(pendingIntent.getIntentSender());
             session.close();
-            runOnUiThread(() -> tvStatus.setText("Status: Selesai dikirim ke sistem!"));
+            runOnUiThread(() -> tvStatus.setText("SГДГЦS: SЄLЄSДЇ DЇКЇЯЇМ КЄ SЇSГЄМ!"));
         } catch (Exception e) {
-            runOnUiThread(() -> tvStatus.setText("Error: " + e.getMessage()));
+            runOnUiThread(() -> tvStatus.setText("ЄЯЯФЯ: " + e.getMessage()));
         }
     }
 
