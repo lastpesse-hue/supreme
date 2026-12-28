@@ -15,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.zip.ZipEntry;
@@ -86,7 +87,7 @@ public class MainActivity extends Activity {
         if (requestCode == REQUEST_PICK_FILE && resultCode == RESULT_OK && data != null) {
             Uri uri = data.getData();
             if (uri != null) {
-                tvStatus.setText("Status: Memasang aplikasi ke Work Profile...");
+                tvStatus.setText("Status: Membaca & memasang file...");
                 new Thread(() -> installPackageFromUri(uri)).start();
             }
         }
@@ -100,14 +101,25 @@ public class MainActivity extends Activity {
             int sessionId = installer.createSession(params);
             PackageInstaller.Session session = installer.openSession(sessionId);
 
-            String path = uri.toString().toLowerCase();
-            if (path.endsWith(".xapk") || path.endsWith(".zip")) {
+            boolean isSplitArchive = false;
+            try (InputStream checkIs = getContentResolver().openInputStream(uri);
+                 ZipInputStream zis = new ZipInputStream(new BufferedInputStream(checkIs))) {
+                ZipEntry entry;
+                while ((entry = zis.getNextEntry()) != null) {
+                    if (!entry.isDirectory() && entry.getName().toLowerCase().endsWith(".apk")) {
+                        isSplitArchive = true;
+                        break;
+                    }
+                }
+            }
+
+            if (isSplitArchive) {
                 try (InputStream is = getContentResolver().openInputStream(uri);
-                     ZipInputStream zis = new ZipInputStream(is)) {
+                     ZipInputStream zis = new ZipInputStream(new BufferedInputStream(is))) {
                     ZipEntry entry;
                     int index = 0;
                     while ((entry = zis.getNextEntry()) != null) {
-                        if (!entry.isDirectory() && entry.getName().endsWith(".apk")) {
+                        if (!entry.isDirectory() && entry.getName().toLowerCase().endsWith(".apk")) {
                             try (OutputStream out = session.openWrite("split_" + (index++) + ".apk", 0, -1)) {
                                 byte[] buffer = new byte[8192];
                                 int len;
@@ -120,7 +132,7 @@ public class MainActivity extends Activity {
                     }
                 }
             } else {
-                try (InputStream in = getContentResolver().openInputStream(uri);
+                try (InputStream in = new BufferedInputStream(getContentResolver().openInputStream(uri));
                      OutputStream out = session.openWrite("base.apk", 0, -1)) {
                     byte[] buffer = new byte[8192];
                     int len;
@@ -139,7 +151,7 @@ public class MainActivity extends Activity {
 
             session.commit(pendingIntent.getIntentSender());
             session.close();
-            runOnUiThread(() -> tvStatus.setText("Status: Instalasi dikirim ke sistem..."));
+            runOnUiThread(() -> tvStatus.setText("Status: Selesai dikirim ke sistem!"));
         } catch (Exception e) {
             runOnUiThread(() -> tvStatus.setText("Error: " + e.getMessage()));
         }
