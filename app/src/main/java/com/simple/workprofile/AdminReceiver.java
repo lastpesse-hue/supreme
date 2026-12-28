@@ -5,6 +5,7 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.os.UserManager;
 import android.widget.Toast;
 
 public class AdminReceiver extends DeviceAdminReceiver {
@@ -16,18 +17,10 @@ public class AdminReceiver extends DeviceAdminReceiver {
         dpm.setProfileName(adminName, "Work Profile");
         dpm.setProfileEnabled(adminName);
 
-        String[] packages = {
-            "com.whatsapp.w4b",
-            "com.scheler.superproxy"
-        };
+        // Membuka kunci izin instalasi APK luar (Unknown Sources) di Work Profile
+        dpm.clearUserRestriction(adminName, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES);
+        dpm.clearUserRestriction(adminName, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY);
 
-        for (String pkg : packages) {
-            try {
-                dpm.enableSystemApp(adminName, pkg);
-            } catch (Exception ignored) {
-            }
-        }
-
-        Toast.makeText(context, "Work Profile, WA Business & Super Proxy Siap!", Toast.LENGTH_LONG).show();
+        Toast.makeText(context, "Work Profile & Izin Instalasi Siap!", Toast.LENGTH_LONG).show();
     }
 }
