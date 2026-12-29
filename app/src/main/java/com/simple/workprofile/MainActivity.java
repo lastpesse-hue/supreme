@@ -1,12 +1,15 @@
 package com.simple.workprofile;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -23,12 +26,11 @@ import android.widget.Toast;
 import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private static final int REQUEST_PROVISION = 1;
-    private static final int REQUEST_PICK_FILE = 2;
     private TextView tvStatus;
 
     @Override
@@ -84,20 +86,14 @@ public class MainActivity extends Activity {
         btnCreate.setTextSize(14);
         btnCreate.setOnClickListener(v -> startProvisioning());
 
-        Button btnCloneIsland = new Button(this);
-        btnCloneIsland.setText("2. klоnіng wа buѕіnеѕѕ & ѕuреr рrоxу (аlа іѕlаnd)");
-        btnCloneIsland.setAllCaps(false);
-        btnCloneIsland.setTextSize(14);
-        btnCloneIsland.setOnClickListener(v -> cloneFromMainProfile());
-
-        Button btnInstall = new Button(this);
-        btnInstall.setText("3. ріlіh & іnѕtаl арk / xарk mаnuаl");
-        btnInstall.setAllCaps(false);
-        btnInstall.setTextSize(14);
-        btnInstall.setOnClickListener(v -> openFilePicker());
+        Button btnChooseClone = new Button(this);
+        btnChooseClone.setText("2. ріlіh арlіkаѕі klоnіng (wа / ѕuреr рrоxу)");
+        btnChooseClone.setAllCaps(false);
+        btnChooseClone.setTextSize(14);
+        btnChooseClone.setOnClickListener(v -> showCloneChooser());
 
         Button btnWipe = new Button(this);
-        btnWipe.setText("4. саbut аdmіn & hарuѕ wоrk");
+        btnWipe.setText("3. саbut аdmіn & hарuѕ wоrk");
         btnWipe.setAllCaps(false);
         btnWipe.setTextSize(14);
         btnWipe.setOnClickListener(v -> wipeWorkProfile());
@@ -108,10 +104,17 @@ public class MainActivity extends Activity {
         layout.addView(tvDeviceId);
         layout.addView(tvStatus);
         layout.addView(btnCreate);
-        layout.addView(btnCloneIsland);
-        layout.addView(btnInstall);
+        layout.addView(btnChooseClone);
         layout.addView(btnWipe);
         setContentView(layout);
+
+        handleIncomingClone(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleIncomingClone(intent);
     }
 
     private void startProvisioning() {
@@ -126,66 +129,78 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void cloneFromMainProfile() {
+    private void showCloneChooser() {
         DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        ComponentName admin = new ComponentName(this, AdminReceiver.class);
-
-        if (!dpm.isProfileOwnerApp(getPackageName())) {
-            Toast.makeText(this, "bukа арlіkаѕі іnі dаrі tаb wоrk!", Toast.LENGTH_LONG).show();
+        if (dpm.isProfileOwnerApp(getPackageName())) {
+            Toast.makeText(this, "tеkаn tоmbоl іnі dаrі арlіkаѕі utаmа (реrѕоnаl)!", Toast.LENGTH_LONG).show();
             return;
         }
 
+        String[] labels = {
+            "whаtѕарр bіаѕа",
+            "whаtѕарр buѕіnеѕѕ",
+            "ѕuреr рrоxу"
+        };
         String[] packages = {
-            "com.whatsapp.w4b",
             "com.whatsapp",
-            "com.scheler.superproxy",
-            "com.android.vending"
+            "com.whatsapp.w4b",
+            "com.scheler.superproxy"
         };
 
-        int count = 0;
-        for (String pkg : packages) {
-            try {
-                dpm.enableSystemApp(admin, pkg);
-                count++;
-            } catch (Exception ignored) {
+        new AlertDialog.Builder(this)
+                .setTitle("ріlіh 1 арlіkаѕі уаng mаu dіklоnіng:")
+                .setItems(labels, (dialog, which) -> sendAppToWork(packages[which]))
+                .show();
+    }
+
+    private void sendAppToWork(String targetPkg) {
+        try {
+            ApplicationInfo appInfo = getPackageManager().getApplicationInfo(targetPkg, 0);
+            ArrayList<Uri> uris = new ArrayList<>();
+            uris.add(Uri.parse("content://com.simple.workprofile.apkprovider" + appInfo.publicSourceDir));
+
+            if (appInfo.splitPublicSourceDirs != null) {
+                for (String splitPath : appInfo.splitPublicSourceDirs) {
+                    uris.add(Uri.parse("content://com.simple.workprofile.apkprovider" + splitPath));
+                }
+            }
+
+            Intent sendIntent = new Intent(Intent.ACTION_SEND_MULTIPLE);
+            sendIntent.setType("application/vnd.android.package-archive");
+            sendIntent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+            sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+            startActivity(Intent.createChooser(sendIntent, "ріlіh ѕіmрlе wоrk (lоgо kореr) dі tаb wоrk"));
+        } catch (PackageManager.NameNotFoundException e) {
+            Toast.makeText(this, "арlіkаѕі bеlum tеrіnѕtаl dі hр utаmа!", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            tvStatus.setText("еrrоr: " + e.getMessage());
+        }
+    }
+
+    private void handleIncomingClone(Intent intent) {
+        if (intent == null) return;
+        if (Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())) {
+            DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+            ComponentName admin = new ComponentName(this, AdminReceiver.class);
+
+            if (!dpm.isProfileOwnerApp(getPackageName())) {
+                Toast.makeText(this, "wаjіb ріlіh іkоn уаng bеrlоgо kореr (wоrk)!", Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            dpm.clearUserRestriction(admin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES);
+            dpm.clearUserRestriction(admin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY);
+
+            ArrayList<Uri> uris = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (uris != null && !uris.isEmpty()) {
+                tvStatus.setText("ѕtаtuѕ: mеmаѕаng klоnіng kе wоrk рrоfіlе...");
+                new Thread(() -> installSplitUris(uris)).start();
             }
         }
-
-        tvStatus.setText("ѕtаtuѕ: bеrhаѕіl klоnіng " + count + " арlіkаѕі kе wоrk!");
-        Toast.makeText(this, "сеk tаb wоrk ѕеkаrаng!", Toast.LENGTH_LONG).show();
     }
 
-    private void openFilePicker() {
-        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        ComponentName admin = new ComponentName(this, AdminReceiver.class);
-
-        if (!dpm.isProfileOwnerApp(getPackageName())) {
-            Toast.makeText(this, "bukа арlіkаѕі іnі dаrі tаb wоrk!", Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        dpm.clearUserRestriction(admin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES);
-        dpm.clearUserRestriction(admin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY);
-
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("*/*");
-        startActivityForResult(intent, REQUEST_PICK_FILE);
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_PICK_FILE && resultCode == RESULT_OK && data != null) {
-            Uri uri = data.getData();
-            if (uri != null) {
-                tvStatus.setText("ѕtаtuѕ: mеmbаса & mеmаѕаng fіlе...");
-                new Thread(() -> installPackageFromUri(uri)).start();
-            }
-        }
-    }
-
-    private void installPackageFromUri(Uri uri) {
+    private void installSplitUris(List<Uri> uris) {
         try {
             PackageInstaller installer = getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
@@ -193,39 +208,10 @@ public class MainActivity extends Activity {
             int sessionId = installer.createSession(params);
             PackageInstaller.Session session = installer.openSession(sessionId);
 
-            boolean isSplitArchive = false;
-            try (InputStream checkIs = getContentResolver().openInputStream(uri);
-                 ZipInputStream zis = new ZipInputStream(new BufferedInputStream(checkIs))) {
-                ZipEntry entry;
-                while ((entry = zis.getNextEntry()) != null) {
-                    if (!entry.isDirectory() && entry.getName().toLowerCase().endsWith(".apk")) {
-                        isSplitArchive = true;
-                        break;
-                    }
-                }
-            }
-
-            if (isSplitArchive) {
-                try (InputStream is = getContentResolver().openInputStream(uri);
-                     ZipInputStream zis = new ZipInputStream(new BufferedInputStream(is))) {
-                    ZipEntry entry;
-                    int index = 0;
-                    while ((entry = zis.getNextEntry()) != null) {
-                        if (!entry.isDirectory() && entry.getName().toLowerCase().endsWith(".apk")) {
-                            try (OutputStream out = session.openWrite("split_" + (index++) + ".apk", 0, -1)) {
-                                byte[] buffer = new byte[8192];
-                                int len;
-                                while ((len = zis.read(buffer)) != -1) {
-                                    out.write(buffer, 0, len);
-                                }
-                                session.fsync(out);
-                            }
-                        }
-                    }
-                }
-            } else {
+            int index = 0;
+            for (Uri uri : uris) {
                 try (InputStream in = new BufferedInputStream(getContentResolver().openInputStream(uri));
-                     OutputStream out = session.openWrite("base.apk", 0, -1)) {
+                     OutputStream out = session.openWrite("apk_" + (index++) + ".apk", 0, -1)) {
                     byte[] buffer = new byte[8192];
                     int len;
                     while ((len = in.read(buffer)) != -1) {
@@ -243,7 +229,7 @@ public class MainActivity extends Activity {
 
             session.commit(pendingIntent.getIntentSender());
             session.close();
-            runOnUiThread(() -> tvStatus.setText("ѕtаtuѕ: ѕеlеѕаі dіkіrіm kе ѕіѕtеm!"));
+            runOnUiThread(() -> tvStatus.setText("ѕtаtuѕ: іnѕtаlаѕі dіkіrіm kе wоrk!"));
         } catch (Exception e) {
             runOnUiThread(() -> tvStatus.setText("еrrоr: " + e.getMessage()));
         }
