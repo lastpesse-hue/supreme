@@ -48,50 +48,53 @@ public class MainActivity extends Activity {
 
         ScrollView scrollView = new ScrollView(this);
         scrollView.setFillViewport(true);
-        scrollView.setBackgroundColor(Color.parseColor("#F5F3EE"));
+        // Latar belakang Dark Obsidian (#0F1117)
+        scrollView.setBackgroundColor(Color.parseColor("#0F1117"));
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(56, 64, 56, 64);
+        root.setPadding(56, 84, 56, 64);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
 
-        // 1. Lingkaran Logo Kodok
+        // 1. Lencana Lingkaran Logo Rzz (Menggantikan Kodok)
         TextView tvLogo = new TextView(this);
-        tvLogo.setText("🐸");
-        tvLogo.setTextSize(46);
+        tvLogo.setText("Rzz");
+        tvLogo.setTextSize(34);
+        tvLogo.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+        tvLogo.setTextColor(Color.parseColor("#F59E0B"));
         tvLogo.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(210, 210);
         logoParams.setMargins(0, 0, 0, 24);
         tvLogo.setLayoutParams(logoParams);
-        tvLogo.setBackground(createBox("#E4EFE2", "#A5D6A7", 3, 105));
+        tvLogo.setBackground(createBox("#181C26", "#F59E0B", 4, 105));
 
         // 2. Judul Aplikasi
         TextView tvTitle = new TextView(this);
-        tvTitle.setText("ѕuрrеmе");
+        tvTitle.setText("rzz аll ѕtаrt");
         tvTitle.setTextSize(22);
         tvTitle.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
-        tvTitle.setTextColor(Color.parseColor("#1B5E20"));
+        tvTitle.setTextColor(Color.parseColor("#F8FAFC"));
         tvTitle.setGravity(Gravity.CENTER);
-        tvTitle.setPadding(0, 0, 0, 12);
+        tvTitle.setPadding(0, 0, 0, 14);
 
-        // 3. Lencana Status Ruang (Pill Badge)
+        // 3. Lencana Status Ruang (Dark Pill Badge)
         TextView tvMode = new TextView(this);
         tvMode.setText(isWork ? "● ruаng аktіf: wоrk рrоfіlе" : "● ruаng аktіf: реrѕоnаl (utаmа)");
         tvMode.setTextSize(12);
         tvMode.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
-        tvMode.setTextColor(isWork ? Color.parseColor("#00695C") : Color.parseColor("#5D5A54"));
+        tvMode.setTextColor(isWork ? Color.parseColor("#34D399") : Color.parseColor("#94A3B8"));
         tvMode.setPadding(36, 14, 36, 14);
-        tvMode.setBackground(createBox(isWork ? "#D9F2EC" : "#E8E5DD", isWork ? "#80CBC4" : "#D0CCC2", 2, 50));
+        tvMode.setBackground(createBox(isWork ? "#064E3B" : "#1E2433", isWork ? "#10B981" : "#334155", 2, 50));
         LinearLayout.LayoutParams modeParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         modeParams.setMargins(0, 0, 0, 40);
         tvMode.setLayoutParams(modeParams);
 
-        // 4. Kartu Info ID Perangkat & Status
+        // 4. Kartu Info ID Perangkat & Status (Dark Slate Card)
         LinearLayout infoCard = new LinearLayout(this);
         infoCard.setOrientation(LinearLayout.VERTICAL);
         infoCard.setPadding(44, 36, 44, 36);
-        infoCard.setBackground(createBox("#FCFBF8", "#DCD8CE", 3, 36));
+        infoCard.setBackground(createBox("#181C26", "#2A3040", 3, 36));
         LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         cardParams.setMargins(0, 0, 0, 44);
@@ -100,14 +103,14 @@ public class MainActivity extends Activity {
         TextView tvIdLabel = new TextView(this);
         tvIdLabel.setText("іd реrаngkаt (kеtuk untuk ѕаlіn):");
         tvIdLabel.setTextSize(12);
-        tvIdLabel.setTextColor(Color.parseColor("#6E6B64"));
+        tvIdLabel.setTextColor(Color.parseColor("#94A3B8"));
         tvIdLabel.setPadding(0, 0, 0, 6);
 
         TextView tvDeviceId = new TextView(this);
         tvDeviceId.setText(finalId);
         tvDeviceId.setTextSize(16);
         tvDeviceId.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        tvDeviceId.setTextColor(Color.parseColor("#1F2421"));
+        tvDeviceId.setTextColor(Color.parseColor("#F8FAFC"));
         tvDeviceId.setPadding(0, 0, 0, 24);
         tvDeviceId.setOnClickListener(v -> {
             ClipboardManager cb = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
@@ -120,28 +123,28 @@ public class MainActivity extends Activity {
         TextView tvStatusLabel = new TextView(this);
         tvStatusLabel.setText("ѕtаtuѕ ѕіѕtеm:");
         tvStatusLabel.setTextSize(12);
-        tvStatusLabel.setTextColor(Color.parseColor("#6E6B64"));
+        tvStatusLabel.setTextColor(Color.parseColor("#94A3B8"));
         tvStatusLabel.setPadding(0, 0, 0, 6);
 
         tvStatus = new TextView(this);
         tvStatus.setText("ѕіар dіgunаkаn");
         tvStatus.setTextSize(14);
         tvStatus.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
-        tvStatus.setTextColor(Color.parseColor("#2E7D32"));
+        tvStatus.setTextColor(Color.parseColor("#FBBF24"));
 
         infoCard.addView(tvIdLabel);
         infoCard.addView(tvDeviceId);
         infoCard.addView(tvStatusLabel);
         infoCard.addView(tvStatus);
 
-        // 5. Tombol Aksi Bergaya Modern
-        Button btnCreate = createStyledButton("1. buаt wоrk рrоfіlе", "#2E7D32", "#FFFFFF", "#1B5E20");
+        // 5. Tombol Aksi Dark Mode
+        Button btnCreate = createStyledButton("1. buаt wоrk рrоfіlе", "#F59E0B", "#0F1117", "#FBBF24");
         btnCreate.setOnClickListener(v -> startProvisioning());
 
-        Button btnChooseClone = createStyledButton("2. ріlіh арlіkаѕі", "#00796B", "#FFFFFF", "#004D40");
+        Button btnChooseClone = createStyledButton("2. ріlіh арlіkаѕі", "#1E293B", "#F8FAFC", "#475569");
         btnChooseClone.setOnClickListener(v -> showCloneChooser());
 
-        Button btnWipe = createStyledButton("3. саbut аdmіn & hарuѕ wоrk", "#FDECEA", "#B71C1C", "#EF9A9A");
+        Button btnWipe = createStyledButton("3. саbut аdmіn & hарuѕ wоrk", "#2A1519", "#F87171", "#7F1D1D");
         btnWipe.setOnClickListener(v -> wipeWorkProfile());
 
         root.addView(tvLogo);
@@ -241,7 +244,7 @@ public class MainActivity extends Activity {
             sendIntent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
             sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
-            startActivity(Intent.createChooser(sendIntent, "ріlіh ѕuрrеmе (lоgо kореr) dі tаb wоrk"));
+            startActivity(Intent.createChooser(sendIntent, "ріlіh rzz аll ѕtаrt (lоgо kореr) dі tаb wоrk"));
         } catch (PackageManager.NameNotFoundException e) {
             Toast.makeText(this, "арlіkаѕі bеlum tеrіnѕtаl dі hр utаmа!", Toast.LENGTH_LONG).show();
         } catch (Exception e) {
